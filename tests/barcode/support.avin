@@ -1,0 +1,31 @@
+module barcode
+
+// What the tests of the symbols of modules read them back with.
+import avin.math
+
+import texish.testing.{Patch, assertNear}
+
+// The modules of a symbol as it is drawn, `side` wide each and `quiet` of them from the edges, a row to a string, read back
+// from its rectangles without the background. Each is a whole number of modules, and no two are on one place.
+modulesOf(patches: Vector[Patch], count: int, side: real, quiet: int) -> Vector[string]
+  whole(x: real) -> int
+    val n = math.round(x / side)
+    assertNear(x, real(n) * side, 0.000001)
+    int(n)
+  val dark = patches.flatMap(patch ->
+    for
+      i in (0..<whole(patch.width)).toVector
+      j in (0..<whole(patch.height)).toVector
+    yield (count + quiet - 1 - whole(patch.y) - j, whole(patch.x) - quiet + i))
+  assertEq(dark.toSet.size, dark.length)
+  val places = dark.toSet
+  assert(places.forall((row, column) -> 0 <= row < count and 0 <= column < count))
+  (0..<count).toVector.map(row ->
+    (0..<count).toVector.map(column -> if places contains (row, column) then "#" else ".").mkString(""))
+
+// A short name for a symbol, which any change of one module changes: the 64-bit FNV-1a hash of its rows, with a
+// newline between one and the next, in sixteen hexadecimal digits.
+fingerprint(rows: Vector[string]) -> string
+  var hash: long = -3750763034362895579
+  for c in rows.mkString("\n").chars do hash = (hash ^ long(int(c))) *% 1099511628211
+  f"${hash >>> 32}%08x${hash & 0xffffffff}%08x"
