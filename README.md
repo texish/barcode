@@ -6,6 +6,12 @@ The package `barcode` makes codes for scanners and cameras: the bar code of a bo
 \use{barcode}
 ```
 
+It comes with texish. A project with a manifest names it, with the version that it is set with:
+
+```sh
+texish add barcode
+```
+
 ## Example
 
 ```texish

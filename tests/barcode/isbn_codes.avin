@@ -1,4 +1,4 @@
-module tests.packages.symbols
+module barcode
 
 // `\isbn` and `\ean` of the package `barcode`: the EAN-13 symbol on the back of a book.
 //
@@ -7,10 +7,12 @@ module tests.packages.symbols
 // by a reader here that knows a digit by the widths of its bars and spaces, and shares nothing with the tables of
 // the package.
 import avin.math
-import tests.engine.assertNear
-import tests.typeset.tone
 import texish.lang.Value
 import texish.layout.Box
+
+import texish.testing.{
+  assertNear, attempted, Label, labelsIn, opsOf, Patch, patchesIn, picturesOf, tone, using
+}
 
 // The width of a module at full size, and the height of the bars.
 private val moduleWidth = 0.33 * 72.0 / 25.4

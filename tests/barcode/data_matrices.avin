@@ -1,4 +1,4 @@
-module tests.packages.symbols
+module barcode
 
 // `\datamatrix` of the package `barcode`: an encoder of ECC200 symbols written in the document language, and the picture of
 // what it encodes.
@@ -6,9 +6,11 @@ module tests.packages.symbols
 // The codewords of `123456` are the worked example published with the standard. The symbols are those of an
 // independent encoder: the small ones written out, so that a failure shows which module moved, and the large ones
 // known by their fingerprints.
-import tests.engine.assertNear
-import tests.typeset.{Run, tone}
 import texish.layout.{Box, PictureOp}
+
+import texish.testing.{
+  assertNear, attempted, firstPicture, numbersIn, opsOf, Patch, patchesIn, rowsIn, Run, tone, using
+}
 
 private val publishedCodewords = [142, 164, 186, 114, 25, 5, 88, 102]
 

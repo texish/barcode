@@ -1,4 +1,4 @@
-module tests.packages.symbols
+module barcode
 
 // `\qrcode` of the package `barcode`: an encoder of QR codes written in the document language, and the picture of what it
 // encodes.
@@ -6,9 +6,11 @@ module tests.packages.symbols
 // A symbol with one module wrong cannot be scanned, and nothing about it looks wrong. The symbols here are those
 // of an independent encoder. The small ones are written out, so that a failure shows which module moved, and the
 // large ones are known by their fingerprints.
-import tests.engine.assertNear
-import tests.typeset.tone
 import texish.layout.{Box, PictureOp}
+
+import texish.testing.{
+  assertNear, attempted, firstPicture, numbersIn, opsOf, Patch, patchesIn, rowsIn, tone, using
+}
 
 private val finder =
   ["#######", "#.....#", "#.###.#", "#.###.#", "#.###.#", "#.....#", "#######"]

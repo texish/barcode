@@ -1,6 +1,7 @@
-module tests.packages.symbols
+module barcode
 
 // Commands in the data of the codes.
+import texish.testing.{attempted, firstPicture, labelsIn, opsOf, rowsIn, textOf, using}
 
 private rowsOf(source: string) -> Vector[string] =
   rowsIn(using("barcode", source), "barcodeRows")
