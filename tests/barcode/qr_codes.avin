@@ -130,30 +130,30 @@ versionedSymbol()
 @test("a stronger level of correction needs a larger symbol for the same text")
 strongerLevel()
   val text = "A".repeat(60)
-  assert(matrix(s"\\qrcode correction:low {$text}").length
-    < matrix(s"\\qrcode correction:high {$text}").length)
+  assert(matrix(s"\\qrcode[level=low]{$text}").length
+    < matrix(s"\\qrcode[level=high]{$text}").length)
 
 @test("a symbol has the strongest correction its size holds, whatever weaker level is asked for")
 raisedLevel()
   assertEq(
-    matrix(raw"\qrcode correction:low {HELLO}"),
-    matrix(raw"\qrcode correction:high {HELLO}"),
+    matrix(raw"\qrcode[level=low]{HELLO}"),
+    matrix(raw"\qrcode[level=high]{HELLO}"),
   )
 
 @test("the levels of correction are words, and any other is an error that names them")
 correctionLevels()
-  assertEq(matrix(raw"\qrcode correction:quartile {HELLO}"), qrSymbol("HELLO"))
+  assertEq(matrix(raw"\qrcode[level=quartile]{HELLO}"), qrSymbol("HELLO"))
   assertEq(matrix(raw"\set qrcodecorrection {low}\qrcode{HELLO}"), qrSymbol("HELLO"))
   for level in ["z", "h", "High"]
     assertEq(
-      qrMistake(s"\\qrcode correction:$level {HELLO}"),
+      qrMistake(s"\\qrcode[level=$level]{HELLO}"),
       s"\\qrcode: correction: is low, medium, quartile or high, not '$level'",
     )
 
 @test("data too long for a symbol is an error, which says whether less correction would do")
 tooLongForQr()
   assertEq(
-    qrMistake(s"\\qrcode correction:high {${"a".repeat(1300)}}"),
+    qrMistake(s"\\qrcode[level=high]{${"a".repeat(1300)}}"),
     raw"\qrcode: data of 1300 bytes is too long for a QR code with correction:high; it fits with correction:quartile",
   )
   assertEq(
@@ -167,18 +167,18 @@ noData() = assertEq(qrMistake(raw"\qrcode{}"), raw"\qrcode: there is nothing to 
 @test("the options of a symbol are given in any order")
 optionOrder()
   assertEq(
-    matrix(raw"\qrcode cell:4pt correction:high {HELLO}"),
-    matrix(raw"\qrcode correction:high cell:4pt {HELLO}"),
+    matrix(raw"\qrcode[cell=4pt, level=high]{HELLO}"),
+    matrix(raw"\qrcode[level=high, cell=4pt]{HELLO}"),
   )
 
 @test("a symbol is as many cells square as its modules and the quiet zone on each side")
 drawnSize()
   for (source, size) in [
-    (raw"\qrcode cell:3pt quiet:4 {HELLO}", 29.0 * 3.0),
-    (raw"\qrcode cell:4pt {HELLO}", 29.0 * 4.0),
-    (raw"\qrcode cell:0.1in {HELLO}", 29.0 * 7.2),
-    (raw"\qrcode cell:3pt quiet:0 {HELLO}", 21.0 * 3.0),
-    (raw"\qrcode cell:3pt quiet:2 {HELLO}", 25.0 * 3.0),
+    (raw"\qrcode[cell=3pt, quiet=4]{HELLO}", 29.0 * 3.0),
+    (raw"\qrcode[cell=4pt]{HELLO}", 29.0 * 4.0),
+    (raw"\qrcode[cell=0.1in]{HELLO}", 29.0 * 7.2),
+    (raw"\qrcode[cell=3pt, quiet=0]{HELLO}", 21.0 * 3.0),
+    (raw"\qrcode[cell=3pt, quiet=2]{HELLO}", 25.0 * 3.0),
   ] do
     val box = qrPicture(source)
     assertNear(box.width, size)
@@ -187,9 +187,9 @@ drawnSize()
 @test("the width of a symbol may be given, its margin counted")
 drawnWidth()
   for (source, side) in [
-    (raw"\qrcode width:1in {HELLO}", 72.0 / 29.0),
-    (raw"\qrcode width:1in quiet:6 {HELLO}", 72.0 / 33.0),
-    (raw"\qrcode width:2in cell:9pt {HELLO}", 144.0 / 29.0),
+    (raw"\qrcode[width=1in]{HELLO}", 72.0 / 29.0),
+    (raw"\qrcode[width=1in, quiet=6]{HELLO}", 72.0 / 33.0),
+    (raw"\qrcode[width=2in, cell=9pt]{HELLO}", 144.0 / 29.0),
   ]
     val box = qrPicture(source)
     assertNear(box.width, if source contains "2in" then 144.0 else 72.0)
@@ -205,14 +205,14 @@ drawnModules()
   assertEq((ground.x, ground.y, ground.fill), (0.0, 0.0, Some(tone("white"))))
   assertNear(ground.width, 29.0 * 3.0)
   assertNear(ground.height, 29.0 * 3.0)
-  assertEq(opsOf(qrPicture(raw"\qrcode fill:none {HELLO}")).count(_ is PictureOp.PaintPath), 1)
+  assertEq(opsOf(qrPicture(raw"\qrcode[fill=none]{HELLO}")).count(_ is PictureOp.PaintPath), 1)
 
 // The symbol is read back from its rectangles.
 @test("the modules are drawn where the symbol has them, its first row at the top")
 drawnPlaces()
   for (source, side, quiet) in [
-    (raw"\qrcode cell:3pt quiet:4 {HELLO}", 3.0, 4),
-    (raw"\qrcode cell:0.1in quiet:7 {HELLO}", 7.2, 7),
+    (raw"\qrcode[cell=3pt, quiet=4]{HELLO}", 3.0, 4),
+    (raw"\qrcode[cell=0.1in, quiet=7]{HELLO}", 7.2, 7),
   ] do
     assertEq(modulesOf(qrPatches(source).tail, 21, side, quiet), qrSymbol("HELLO"), source)
 
@@ -223,7 +223,7 @@ qrColors()
     [Some(tone("white")), Some(tone("black"))],
   )
   assertEq(
-    qrPatches(raw"\qrcode color:navy fill:yellow {HELLO}").map(_.fill).distinct,
+    qrPatches(raw"\qrcode[color=navy, fill=yellow]{HELLO}").map(_.fill).distinct,
     [Some(tone("yellow")), Some(tone("navy"))],
   )
 

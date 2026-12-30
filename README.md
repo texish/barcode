@@ -15,11 +15,11 @@ texish add barcode
 ## Example
 
 ```texish
-\use{barcode}
+\usepackage{barcode}
 
-\isbn addon:90000 {978-1-4028-9462-6}
+\isbn[addon=90000]{978-1-4028-9462-6}
 \qquad
-\qrcode width:1in correction:high {https://example.com}
+\qrcode[width=1in, level=high]{https://example.com}
 \qquad
 \datamatrix {PARCEL-4471}
 ```
@@ -44,7 +44,7 @@ a warning, and the space stays empty, since a wrong code looks as good as a righ
 | Option | What it is | Default |
 |---|---|---|
 | `scale:` | the size; the standard has 0.8 to 2, and at 1 the bars are 31.4 mm wide | `isbnscale` |
-| `height:` | the length of the bars alone, as `height:20mm` | that of the scale, 22.85 mm at 1 |
+| `height:` | the length of the bars alone, as `height=20mm` | that of the scale, 22.85 mm at 1 |
 | `addon:` | five digits for the small code at the right, the price in the book trade: `90000` for none, `51995` for $19.95 | `isbnaddon` |
 | `color:` | the bars and the digits | `isbncolor` |
 | `fill:` | the ground; `none` for that of the page | `isbnfill` |
@@ -77,9 +77,9 @@ with.
 | `fill:` | the ground; `none` for that of the page | `white` |
 
 ```texish
-\qrcode cell:2pt correction:low {WIFI:S=Station;T=WPA;P=signal-box;;}
+\qrcode[cell=2pt, level=low]{WIFI:S=Station;T=WPA;P=signal-box;;}
 \quad
-\datamatrix cell:2pt color:navy {A-17/42}
+\datamatrix[cell=2pt, color=navy]{A-17/42}
 ```
 
 ## Colors
@@ -89,7 +89,7 @@ code needs a dark ink without red on a light ground. There is a warning for colo
 
 ## Settings
 
-Set them with `\set` after `\use{barcode}`, and the styles with `\def`.
+Set them with `\set` after `\usepackage{barcode}`, and the styles with `\newcommand`.
 
 | Name | What it is | Default |
 |---|---|---|
@@ -131,7 +131,7 @@ A number of ten digits, from before 2007:
 An ink that a scanner does not see:
 
 ```texish error
-\isbn color:red {978-1-4028-9462-6}
+\isbn[color=red]{978-1-4028-9462-6}
 ```
 
 ```text
@@ -141,7 +141,7 @@ An ink that a scanner does not see:
 A margin too narrow for a scanner:
 
 ```texish error
-\qrcode quiet:1 {https://example.com}
+\qrcode[quiet=1]{https://example.com}
 ```
 
 ```text

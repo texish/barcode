@@ -1,8 +1,8 @@
 // barcode — codes for scanners and cameras: the bar code of a book, QR codes and Data Matrix codes. A whole one:
 //
-//     \use{barcode}
-//     \isbn addon:90000 {978-1-4028-9462-6}
-//     \qrcode width:1in correction:high {https://example.com}
+//     \usepackage{barcode}
+//     \isbn[addon=90000]{978-1-4028-9462-6}
+//     \qrcode[width=1in, level=high]{https://example.com}
 //     \datamatrix {PARCEL-4471}
 //
 // ---- The bar code of a book -----------------------------------------------------
@@ -20,7 +20,7 @@
 //     height:20mm     the bars alone; shorter than those of the scale they are harder to scan, and there is a warning
 //     addon:90000     five digits for the small code at the right, the price in the book trade: 90000 for none, 51995 for $19.95
 //
-// In a \backcover it is placed as any other box: \at anchor:below-right {(coverwidth - 36, 36)}{\isbn{978-1-4028-9462-6}}.
+// In a \backcover it is placed as any other box: \at[anchor=below-right]{(coverwidth - 36, 36)}{\isbn{978-1-4028-9462-6}}.
 //
 // ---- QR codes and Data Matrix codes ---------------------------------------------
 // Their data is read as it is written, so an address may have // in it, and %, ~ and # stand for themselves. Only a command
@@ -42,40 +42,40 @@
 // A scanner sees in red light and a telephone sees lightness, so a code needs a dark ink without red on a light ground.
 // There is a warning for colors, sizes and margins that they may not read.
 
-\use{typefaces}
-\use{drawing}
+\usepackage{typefaces}
+\usepackage{drawing}
 
 // What there is to say of a mistake, and of what a scanner may not read, in the words of the macro it is in. The spaces of
 // these lines are printed, so they come before \codesyntax, after which white space in a macro is layout.
 // \barcodeCommand is the command that is being carried out.
-\def barcodeFail words {\error{\textbackslash{}\barcodeCommand: \words}}
-\def barcodeWarn words {\warning{\textbackslash{}\barcodeCommand: \words}}
-\def barcodeSayLightOnDark ink {\barcodeWarn{\ink{} on \groundName{} is light on dark, and many scanners read only a dark code on a light ground}}
-\def barcodeSayNotInRed ink {\barcodeWarn{a scanner may not see \ink{} on \groundName: in its red light they differ by \the{max(0, round(100 * redness))} parts in 100, and it needs 40}}
-\def barcodeSayNotInLight ink {\barcodeWarn{a camera may not see \ink{} on \groundName: they differ by \the{round(100 * lightness)} parts in 100 of light, and it needs 40}}
-\def barcodeSayNoDigit text {\barcodeFail{'\c' in \text{} is not a digit}}
-\def barcodeSayNoScale scale= {\barcodeFail{scale: is more than 0, not \the\scale}}
-\def barcodeSayScale scale= {\barcodeWarn{scale: is from 0.8 to 2 in the standard, and \the\scale{} may not be read}}
-\def barcodeSayNoHeight height= {\barcodeFail{height: is more than 0, not \the\height}}
-\def barcodeSayShortBars {\barcodeWarn{bars of \the{round(asked * 1pt / 1mm, 1)}mm are shorter than the \the{round(isbnBarHeight * 1pt / 1mm, 1)}mm of the standard at this scale, and a scanner reads them only when they are held straight}}
-\def barcodeSayNotFive addon {\barcodeFail{addon: is five digits, not '\addon'}}
-\def barcodeSayTenDigits number {\barcodeFail{\number{} has 10 digits, and a bar code needs 13; the number of 13 is 978, the first nine of these, and a new check digit, which may be left out}}
-\def barcodeSayCount number {\barcodeFail{\number{} has \the\count{} digits, and a bar code needs 13, or 12 to have the check digit worked out}}
-\def barcodeSayWrongDigit number {\barcodeWarn{the check digit of \number{} is \the{digits[13]}, and the other twelve digits make it \the\check; one of the thirteen is wrong, and the bar code is left out}}
-\def barcodeSayNoBook number {\barcodeFail{\number{} does not begin with 978 or 979, as the number of a book does; \textbackslash{}ean takes any other}}
-\def barcodeSayNoMargin quiet= {\barcodeFail{quiet: is 0 or more, not \the\quiet}}
-\def barcodeSayMargin quiet= least= {\barcodeWarn{a margin of \the\quiet{} is less than the \the\least{} that a scanner needs; quiet: counts squares}}
-\def barcodeSayNoCell cell= {\barcodeFail{cell: is more than 0, not \the\cell}}
-\def barcodeSayNoWidth width= {\barcodeFail{width: is more than 0, not \the\width}}
-\def barcodeSaySmall width= quiet= {\barcodeWarn{squares of \the{round(side * 1pt / 1mm, 3)}mm are smaller than the 0.254mm that GS1 allows, and may not be read\if {width != "auto"}; the code has \the{count + 2 * quiet} across, and needs a width of \the{ceil((count + 2 * quiet) * 0.254)}mm\fi}}
-\def barcodeSayNoData {\barcodeFail{there is nothing to encode}}
-\def barcodeSayTooLong mode= level= count= {\barcodeFail{data of \the\count{} \if {mode = 3}bytes\else characters\fi{} is too long for a QR code with correction:\the{qrcodeLevels[level]}\if {given(weaker)}; it fits with correction:\weaker\else, and for any other\fi}}
-\def barcodeSayNoLevel correction {\barcodeFail{correction: is low, medium, quartile or high, not '\correction'}}
-\def barcodeSayMatrixTooLong {\barcodeFail{the data is too long for a Data Matrix: it takes \the{size(words)} codewords, and the largest that is made here, 48 by 48, holds 174}}
+\newcommand{\barcodeFail}[words]{\error{\textbackslash{}\barcodeCommand: \words}}
+\newcommand{\barcodeWarn}[words]{\warning{\textbackslash{}\barcodeCommand: \words}}
+\newcommand{\barcodeSayLightOnDark}[ink]{\barcodeWarn{\ink{} on \groundName{} is light on dark, and many scanners read only a dark code on a light ground}}
+\newcommand{\barcodeSayNotInRed}[ink]{\barcodeWarn{a scanner may not see \ink{} on \groundName: in its red light they differ by \the{max(0, round(100 * redness))} parts in 100, and it needs 40}}
+\newcommand{\barcodeSayNotInLight}[ink]{\barcodeWarn{a camera may not see \ink{} on \groundName: they differ by \the{round(100 * lightness)} parts in 100 of light, and it needs 40}}
+\newcommand{\barcodeSayNoDigit}[text]{\barcodeFail{'\c' in \text{} is not a digit}}
+\newcommand{\barcodeSayNoScale}[scale: value]{\barcodeFail{scale: is more than 0, not \the\scale}}
+\newcommand{\barcodeSayScale}[scale: value]{\barcodeWarn{scale: is from 0.8 to 2 in the standard, and \the\scale{} may not be read}}
+\newcommand{\barcodeSayNoHeight}[height: value]{\barcodeFail{height: is more than 0, not \the\height}}
+\newcommand{\barcodeSayShortBars}{\barcodeWarn{bars of \the{round(asked * 1pt / 1mm, 1)}mm are shorter than the \the{round(isbnBarHeight * 1pt / 1mm, 1)}mm of the standard at this scale, and a scanner reads them only when they are held straight}}
+\newcommand{\barcodeSayNotFive}[addon]{\barcodeFail{addon: is five digits, not '\addon'}}
+\newcommand{\barcodeSayTenDigits}[number]{\barcodeFail{\number{} has 10 digits, and a bar code needs 13; the number of 13 is 978, the first nine of these, and a new check digit, which may be left out}}
+\newcommand{\barcodeSayCount}[number]{\barcodeFail{\number{} has \the\count{} digits, and a bar code needs 13, or 12 to have the check digit worked out}}
+\newcommand{\barcodeSayWrongDigit}[number]{\barcodeWarn{the check digit of \number{} is \the{digits[13]}, and the other twelve digits make it \the\check; one of the thirteen is wrong, and the bar code is left out}}
+\newcommand{\barcodeSayNoBook}[number]{\barcodeFail{\number{} does not begin with 978 or 979, as the number of a book does; \textbackslash{}ean takes any other}}
+\newcommand{\barcodeSayNoMargin}[quiet: value]{\barcodeFail{quiet: is 0 or more, not \the\quiet}}
+\newcommand{\barcodeSayMargin}[quiet: value, least: value]{\barcodeWarn{a margin of \the\quiet{} is less than the \the\least{} that a scanner needs; quiet: counts squares}}
+\newcommand{\barcodeSayNoCell}[cell: value]{\barcodeFail{cell: is more than 0, not \the\cell}}
+\newcommand{\barcodeSayNoWidth}[width: value]{\barcodeFail{width: is more than 0, not \the\width}}
+\newcommand{\barcodeSaySmall}[width: value, quiet: value]{\barcodeWarn{squares of \the{round(side * 1pt / 1mm, 3)}mm are smaller than the 0.254mm that GS1 allows, and may not be read\if {width != "auto"}; the code has \the{count + 2 * quiet} across, and needs a width of \the{ceil((count + 2 * quiet) * 0.254)}mm\fi}}
+\newcommand{\barcodeSayNoData}{\barcodeFail{there is nothing to encode}}
+\newcommand{\barcodeSayTooLong}[mode: value, level: value, count: value]{\barcodeFail{data of \the\count{} \if {mode = 3}bytes\else characters\fi{} is too long for a QR code with correction:\the{qrcodeLevels[level]}\if {given(weaker)}; it fits with correction:\weaker\else, and for any other\fi}}
+\newcommand{\barcodeSayNoLevel}[correction]{\barcodeFail{correction: is low, medium, quartile or high, not '\correction'}}
+\newcommand{\barcodeSayMatrixTooLong}{\barcodeFail{the data is too long for a Data Matrix: it takes \the{size(words)} codewords, and the largest that is made here, 48 by 48, holds 174}}
 
 \codesyntax
 
-// ---- Configuration (override with \set after \use, a style by defining it again) ---
+// ---- Configuration (override with \set after \usepackage, a style by defining it again) ---
 \set isbnscale {1}
 \set isbnheight {auto}                   // the length of the bars; auto is that of the scale
 \set isbnaddon {}
@@ -97,13 +97,13 @@
 // digits have one width. Each style starts from \docfont in regular, in a size that goes with the bars: the digits so that
 // each fills the seven modules it stands under, the line so that it is as wide as the bars. A style may have a size of its
 // own, \fontsize{7pt}, and the bars make room for it.
-\def isbndigitstyle {\typeface{noto}\sffamily}
-\def isbnlinestyle {\inplace\isbndigitstyle}
+\newcommand{\isbndigitstyle}{\fontspec{Noto Serif}\sffamily}
+\newcommand{\isbnlinestyle}{\inplace\isbndigitstyle}
 
 // \barcodeReflectance{color}: how much a color gives back of red light, which is that of scanners, and of white light,
 // each from 0 to 1. They come from the coordinates of the color in Oklab, by the matrices of its definition; the second is
 // the luminance of sRGB.
-\def barcodeReflectance color {
+\newcommand{\barcodeReflectance}[color]{
   \set seen = {oklchof(color)}
   \set a = {seen[2] * cosd(seen[3])}
   \set b = {seen[2] * sind(seen[3])}
@@ -120,7 +120,7 @@
 // of ISO/IEC 15415 and 15416, and GS1 asks for grade 1.5 or better.
 \set barcodeLeastContrast {0.4}
 
-\def barcodeCheckColors ink ground {
+\newcommand{\barcodeCheckColors}[ink, ground]{
   \set groundName {\ground}
   \set groundSeen {\ground}
   \if {ground = "none"}
@@ -159,7 +159,7 @@
 
 // ---- Reading the number -----------------------------------------------------------
 // \isbnDigits{text}: the digits of a number, one by one, so that a leading 0 is not lost. Spaces and hyphens part them.
-\def isbnDigits text {
+\newcommand{\isbnDigits}[text]{
   \set digits {\seq{}}
   \for\c{\characters{\text}}{
     \if {c in "0123456789"}
@@ -170,7 +170,7 @@
   \the{digits}}
 
 // What parts the digits, if anything does: that is what the check digit is joined by, unless the number ends with it.
-\def isbnJoint text {
+\newcommand{\isbnJoint}[text]{
   \set joint {}
   \for\c{\characters{\text}}{
     \if {c not in "0123456789"}
@@ -181,16 +181,16 @@
   \joint}
 
 // The check digit: the twelve digits weighted 1 3 1 3 …, and what brings the sum up to a ten.
-\def isbnCheck digits= {
+\newcommand{\isbnCheck}[digits: value]{
   \set sum = {0}
   \for\i{\range{1}{12}}{\set sum = {sum + digits[i] * (3 - 2 * (i % 2))}}
   \the{(10 - sum % 10) % 10}}
 
 // ---- Its modules ------------------------------------------------------------------
-\def isbnPattern half digit= {
+\newcommand{\isbnPattern}[half, digit: value]{
   \if {half = "L"}\the{isbnL[digit + 1]}\else\the{isbnG[digit + 1]}\fi}
 
-\def isbnModules digits= {
+\newcommand{\isbnModules}[digits: value]{
   \set halves = {isbnLead[digits[1] + 1]}
   \set modules {#.#}
   \for\i{\range{1}{6}}{\set modules = {cat(modules, isbnPattern(halves[i], digits[i + 1]))}}
@@ -198,7 +198,7 @@
   \for\i{\range{8}{13}}{\set modules = {cat(modules, isbnR[digits[i] + 1])}}
   \cat{\modules}{#.#}}
 
-\def isbnAddonModules digits= {
+\newcommand{\isbnAddonModules}[digits: value]{
   \set sum = {0}
   \for\i{\range{1}{5}}{\set sum = {sum + digits[i] * (9 - 6 * (i % 2))}}
   \set halves = {isbnFive[sum % 10 + 1]}
@@ -212,19 +212,19 @@
 // Everything is measured in modules of isbnModule points. Up from the lower edge are the digits, the bars and the line; the
 // guard bars at the ends and in the middle run five modules farther down than the rest, between the digits.
 
-\def isbnDigitLook {\font {\docfont} {11 * isbnModule} {regular}\inplace\isbndigitstyle\color{\isbnInk}}
-\def isbnLineLook {\font {\docfont} {isbnLineSize} {regular}\inplace\isbnlinestyle\color{\isbnInk}}
+\newcommand{\isbnDigitLook}{\normalfont\fontsize{11 * isbnModule}\inplace\isbndigitstyle\color{\isbnInk}}
+\newcommand{\isbnLineLook}{\normalfont\fontsize{isbnLineSize}\inplace\isbnlinestyle\color{\isbnInk}}
 
 // The size of the line: what makes it as wide as the 95 modules of the bars, but not larger than the digits. It is found by
 // setting the line once.
-\def isbnFitted words {
+\newcommand{\isbnFitted}[words]{
   \set isbnLineSize = {11 * isbnModule}
   \setbox isbnLineBox \hbox{\inplace\isbnLineLook\words}
   \the{isbnLineSize * min(1, 95 * isbnModule / ((wd("isbnLineBox") + 0pt) / 1pt))}}
 
 // \isbnBars{modules}{first}{foot}{head}{guards}: the bars of a code whose first module is that many from the left. Dark
 // modules side by side are one bar.
-\def isbnBars modules first= foot= head= guards {
+\newcommand{\isbnBars}[modules, first: value, foot: value, head: value, guards]{
   \set run = {0}
   \set i = {0}
   \for\m{\characters{\cat{\modules}{.}}}{
@@ -240,7 +240,7 @@
     \fi
     \set i = {i + 1}}}
 
-\def isbnDraw digits= line ground {
+\newcommand{\isbnDraw}[digits: value, line, ground]{
   \setbox isbnDigitBox \hbox{\inplace\isbnDigitLook 0}
   \set tall = {(ht("isbnDigitBox") + 0pt) / 1pt}
   \set foot = {max(5 * isbnModule, 2 * isbnModule + tall)}
@@ -253,28 +253,28 @@
   \fi
   \set wide = {113 * isbnModule}
   \if {given(isbnAddonDigits)}\set wide = {167 * isbnModule}\fi
-  \mbox{\picture width:{wide} height:{high} {
+  \mbox{\picture[width=wide, height=high]{
     \nostroke
     \if {ground != "none"}\fill{\ground}\rect{0 0 wide high}\fi
     \if {isbnIsRight}
       \fill{\isbnInk}
       \set modules {\isbnModules{digits}}
       \path{\isbnBars{\modules}{11}{foot}{head}{on}}
-      \levelwords at:above {5 * isbnModule}{isbnModule}{\isbnDigitLook}{\the{digits[1]}}
+      \levelwords[at=above]{5 * isbnModule}{isbnModule}{\isbnDigitLook}{\the{digits[1]}}
       \for\j{\range{0}{5}}{
-        \levelwords at:above {(17.5 + 7 * j) * isbnModule}{isbnModule}{\isbnDigitLook}{\the{digits[j + 2]}}
-        \levelwords at:above {(64.5 + 7 * j) * isbnModule}{isbnModule}{\isbnDigitLook}{\the{digits[j + 8]}}}
-      \if {given(line)}\levelwords at:above {58.5 * isbnModule}{head + 2 * isbnModule}{\isbnLineLook}{\line}\fi
+        \levelwords[at=above]{(17.5 + 7 * j) * isbnModule}{isbnModule}{\isbnDigitLook}{\the{digits[j + 2]}}
+        \levelwords[at=above]{(64.5 + 7 * j) * isbnModule}{isbnModule}{\isbnDigitLook}{\the{digits[j + 8]}}}
+      \if {given(line)}\levelwords[at=above]{58.5 * isbnModule}{head + 2 * isbnModule}{\isbnLineLook}{\line}\fi
       \if {given(isbnAddonDigits)}
         \set modules {\isbnAddonModules{isbnAddonDigits}}
         \path{\isbnBars{\modules}{115}{foot - 5 * isbnModule}{head - tall - isbnModule}{off}}
         \for\j{\range{0}{4}}{
-          \levelwords at:above {(122.5 + 9 * j) * isbnModule}{head - tall}{\isbnDigitLook}{\the{isbnAddonDigits[j + 1]}}}
+          \levelwords[at=above]{(122.5 + 9 * j) * isbnModule}{head - tall}{\isbnDigitLook}{\the{isbnAddonDigits[j + 1]}}}
       \fi
     \fi}}}
 
 // \isbnCode{scale}{height}{addon}{color}{fill}{number}{line}: the code of \isbn and \ean. The line is yes or no.
-\def isbnCode scale= height= addon ink ground number hasLine {
+\newcommand{\isbnCode}[scale: value, height: value, addon, ink, ground, number, hasLine]{
   \if {scale <= 0}\barcodeSayNoScale{scale}\fi
   \if {scale < 0.8 or scale > 2}\barcodeSayScale{scale}\fi
   \set isbnModule = {0.33mm * scale / 1pt}
@@ -323,11 +323,11 @@
   \if {hasLine = "no"}\set printed {}\fi
   \isbnDraw{digits}{\printed}{\isbnGround}}
 
-\def isbn [scale=isbnscale] [height=isbnheight] [addon:\isbnaddon] [color ink:\isbncolor] [fill ground:\isbnfill] number {
+\newcommand{\isbn}[scale: value = isbnscale, height: value = isbnheight, addon=\isbnaddon, color ink=\isbncolor, fill ground=\isbnfill, number]{
   \set barcodeCommand {isbn}
   \isbnCode{scale}{height}{\addon}{\ink}{\ground}{\number}{yes}}
 
-\def ean [scale=isbnscale] [height=isbnheight] [addon:\isbnaddon] [color ink:\isbncolor] [fill ground:\isbnfill] number {
+\newcommand{\ean}[scale: value = isbnscale, height: value = isbnheight, addon=\isbnaddon, color ink=\isbncolor, fill ground=\isbnfill, number]{
   \set barcodeCommand {ean}
   \isbnCode{scale}{height}{\addon}{\ink}{\ground}{\number}{no}}
 
@@ -338,7 +338,7 @@
 // The data of a code, and the number of a book, are handed on in braces and not by name in an expression, where one that looks
 // like a number would be read as it and lose the 0 in front: 007 is not 7.
 // \barcodeBytes{text}: the bytes of the text in UTF-8.
-\def barcodeBytes text {
+\newcommand{\barcodeBytes}[text]{
   \set bytes {\seq{}}
   \for\c{\characters{\text}}{
     \set u = {ord(c)}
@@ -368,7 +368,7 @@
 // \barcodeField{polynomial}{first}{count}: the powers of 2 in the field, the logarithms of its elements, and those of the
 // divisor of so many check codewords, whose roots are the powers of 2 from the first on. None of its coefficients is 0,
 // since its multiples differ from 0 in more than \count places.
-\def barcodeField polynomial= first= count= {
+\newcommand{\barcodeField}[polynomial: value, first: value, count: value]{
   \set powers {\seq{}}
   \set logs {\transform\i{\range{1}{255}}{0}}
   \set value = {1}
@@ -388,7 +388,7 @@
   \keep\set barcodeDivisor {\transform\c{\tail{\divisor}}{logs[c]}}}
 
 // \barcodeRemainder{data}: the check codewords of the data.
-\def barcodeRemainder data= {
+\newcommand{\barcodeRemainder}[data: value]{
   \set places {\range{1}{size(barcodeDivisor)}}
   \set rest {\transform\j{\places}{0}}
   \for\b{\data}{
@@ -403,7 +403,7 @@
 // ---- Drawing ----------------------------------------------------------------------
 // \barcodeDraw{cell}{width}{quiet}{least}{color}{fill}: the squares of barcodeRows, # dark and . light, with the margin.
 // They are one path, a rectangle for each run in a row, so that no hairline shows between two that touch.
-\def barcodeDraw cell= width= quiet= least= ink ground {
+\newcommand{\barcodeDraw}[cell: value, width: value, quiet: value, least: value, ink, ground]{
   \if {quiet < 0}\barcodeSayNoMargin{quiet}\fi
   \if {quiet < least}
     \barcodeSayMargin{quiet}{least}
@@ -421,7 +421,7 @@
   \set light {\drawingPaint{\ground}}
   \barcodeCheckColors{\dark}{\light}
   \set whole = {(count + 2 * quiet) * side}
-  \mbox{\picture width:{whole} height:{whole} {
+  \mbox{\picture[width=whole, height=whole]{
     \nostroke
     \if {light != "none"}\fill{\light}\rect{0 0 whole whole}\fi
     \fill{\dark}
@@ -440,7 +440,7 @@
           \fi
           \set x = {x + 1}}}}}}}
 
-\def barcodeCheckData data {\if {not given(data)}\barcodeSayNoData\fi}
+\newcommand{\barcodeCheckData}[data]{\if {not given(data)}\barcodeSayNoData\fi}
 
 // ================================================================================
 // QR codes, by ISO/IEC 18004
@@ -472,7 +472,7 @@
 
 // How many codewords a version has, and how many of them are data: all modules but those of the fixed patterns, and what
 // the blocks of the level leave.
-\def qrcodeCodewords version= {
+\newcommand{\qrcodeCodewords}[version: value]{
   \set modules = {(16 * version + 128) * version + 64}
   \if {version > 1}
     \set marks = {floor(version / 7) + 2}
@@ -480,32 +480,32 @@
   \fi
   \if {version > 6}\set modules = {modules - 36}\fi
   \the{floor(modules / 8)}}
-\def qrcodeCapacity version= level= {
+\newcommand{\qrcodeCapacity}[version: value, level: value]{
   \the{qrcodeCodewords(version) - qrcodeCheckTable[level][version] * qrcodeBlockTable[level][version]}}
 
 // ---- Choosing how the data is written, and the version ----------------------------
 // Three digits take ten bits, two characters of the alphabet eleven, and anything else eight for each byte.
-\def qrcodeOthers text limit= {
+\newcommand{\qrcodeOthers}[text, limit: value]{
   \set others {\filter\c{\characters{\text}}{not (1 <= indexof(qrcodeAlphabet, c) <= limit)}}
   \the{size(others)}}
-\def qrcodeModeOf text {
+\newcommand{\qrcodeModeOf}[text]{
   \set wide {\qrcodeOthers{\text}{10}}
   \set wider {\qrcodeOthers{\text}{45}}
   \if {wide = 0}1\else\if {wider = 0}2\else 3\fi\fi}
-\def qrcodeBitsOf mode= count= {
+\newcommand{\qrcodeBitsOf}[mode: value, count: value]{
   \if {mode = 1}\the{10 * floor(count / 3) + ceil(10 * (count % 3) / 3)}\else
     \if {mode = 2}\the{11 * floor(count / 2) + 6 * (count % 2)}\else\the{8 * count}\fi\fi}
 
 // \qrcodeVersion{mode}{bits}{level}: the smallest version that holds so many bits of data, or 0.
-\def qrcodeNeeds mode= bits= version= {\the{4 + qrcodeCountBits[mode][floor((version + 7) / 17) + 1] + bits}}
-\def qrcodeVersion mode= bits= level= {
+\newcommand{\qrcodeNeeds}[mode: value, bits: value, version: value]{\the{4 + qrcodeCountBits[mode][floor((version + 7) / 17) + 1] + bits}}
+\newcommand{\qrcodeVersion}[mode: value, bits: value, level: value]{
   \set version = {1}
   \while {version <= 40 and qrcodeNeeds(mode, bits, version) > 8 * qrcodeCapacity(version, level)}{\set version = {version + 1}}
   \the{version % 41}}
 
 // ---- Codewords --------------------------------------------------------------------
 // \qrcodeEmit{value}{count}: adds the lowest bits of a number to the codewords, and keeps what does not fill one.
-\def qrcodeEmit value= count= {
+\newcommand{\qrcodeEmit}[value: value, count: value]{
   \set pending = {qrcodePending * 2 ^ count + value}
   \set left = {qrcodePendingCount + count}
   \while {left >= 8}{
@@ -516,13 +516,13 @@
   \keep\set qrcodePendingCount = {left}}
 
 // Characters of the alphabet in groups, each a number to the base 10 or 45.
-\def qrcodeEmitGroups text length= base= bits= {
+\newcommand{\qrcodeEmitGroups}[text, length: value, base: value, bits: value]{
   \for\group{\chunk{\characters{\text}}{\the\length}}{
     \set value = {0}
     \for\c{\group}{\set value = {value * base + indexof(qrcodeAlphabet, c) - 1}}
     \qrcodeEmit{value}{bits * size(group) + 1}}}
 
-\def qrcodeData mode= text bytes= version= capacity= {
+\newcommand{\qrcodeData}[mode: value, text, bytes: value, version: value, capacity: value]{
   \keep\set qrcodeWords {\seq{}}
   \keep\set qrcodePending = {0}
   \keep\set qrcodePendingCount = {0}
@@ -544,7 +544,7 @@
 
 // The data is cut into blocks, each with check codewords of its own, and those of all blocks are written by turns, so that
 // a scratch damages a little of each and not one of them beyond repair. The first blocks may be shorter by one.
-\def qrcodeInterleaved version= level= {
+\newcommand{\qrcodeInterleaved}[version: value, level: value]{
   \set checks = {qrcodeCheckTable[level][version]}
   \set blocks = {qrcodeBlockTable[level][version]}
   \set all = {qrcodeCodewords(version)}
@@ -570,12 +570,12 @@
 // ---- The grid ---------------------------------------------------------------------
 // A sequence of rows of numbers: 1 is light data, or a place that has none yet, 2 dark data, 3 and 4 light and dark modules
 // of a fixed pattern. Places count from 0, down and to the right, as in the standard.
-\def qrcodePut x= y= code= {
+\newcommand{\qrcodePut}[x: value, y: value, code: value]{
   \keep\set qrcodeGrid = {put(qrcodeGrid, y + 1, put(qrcodeGrid[y + 1], x + 1, code))}}
 
 // \qrcodeTarget{x}{y}{radius}: a square of rings, dark but for the second, and for the fourth of a finder, whose outer ring
 // may be off the grid.
-\def qrcodeTarget x= y= radius= {
+\newcommand{\qrcodeTarget}[x: value, y: value, radius: value]{
   \for\dy{\range{-radius}{radius}}{
     \for\dx{\range{-radius}{radius}}{
       \set ring = {max(abs(dx), abs(dy))}
@@ -588,7 +588,7 @@
       \fi}}}
 
 // The rows and columns whose crossings have a small target, except where a finder is.
-\def qrcodeAlignments version= {
+\newcommand{\qrcodeAlignments}[version: value]{
   \set places {\seq{}}
   \if {version > 1}
     \set count = {floor(version / 7) + 2}
@@ -598,7 +598,7 @@
   \fi
   \the{places}}
 
-\def qrcodePatterns version= {
+\newcommand{\qrcodePatterns}[version: value]{
   \for\i{\range{0}{qrcodeSide - 1}}{
     \qrcodePut{6}{i}{4 - i % 2}
     \qrcodePut{i}{6}{4 - i % 2}}
@@ -614,19 +614,19 @@
 
 // The version, and the level with the mask, are each a number with the remainder of a division behind it, so that a reader
 // can mend them.
-\def qrcodeProtected value= count= polynomial= {
+\newcommand{\qrcodeProtected}[value: value, count: value, polynomial: value]{
   \set rest = {value}
   \for\i{\range{1}{count}}{\set rest = {bitxor(2 * rest, shr(rest, count - 1) * polynomial)}}
   \the{shl(value, count) + rest}}
 
-\def qrcodeVersionMarks version= {
+\newcommand{\qrcodeVersionMarks}[version: value]{
   \set bits = {qrcodeProtected(version, 12, 7973)}
   \for\i{\range{0}{17}}{
     \set code = {3 + bitand(shr(bits, i), 1)}
     \qrcodePut{qrcodeSide - 11 + i % 3}{floor(i / 3)}{code}
     \qrcodePut{floor(i / 3)}{qrcodeSide - 11 + i % 3}{code}}}
 
-\def qrcodeFormatMarks level= mask= {
+\newcommand{\qrcodeFormatMarks}[level: value, mask: value]{
   \set bits = {bitxor(qrcodeProtected(qrcodeLevelBits[level] * 8 + mask, 10, 1335), 21522)}
   \for\i{\range{0}{14}}{
     \set code = {3 + bitand(shr(bits, i), 1)}
@@ -641,7 +641,7 @@
   \qrcodePut{8}{qrcodeSide - 8}{4}}
 
 // The bits of the codewords, two columns at a time from the right, up and then down, in the places that no pattern has.
-\def qrcodePlace words= {
+\newcommand{\qrcodePlace}[words: value]{
   \set grid = {qrcodeGrid}
   \set bits = {8 * size(words)}
   \set i = {0}
@@ -664,7 +664,7 @@
 // ---- Masks ------------------------------------------------------------------------
 // One of eight patterns is laid over the data, so that the code has no large plain areas and nothing in it looks like a
 // finder: the one with the lowest penalty. All of them repeat after 6 modules to the right and 12 down.
-\def qrcodeMaskAt mask= x= y= {
+\newcommand{\qrcodeMaskAt}[mask: value, x: value, y: value]{
   \set answers = {append(append(append(append(append(append(append(append(\seq{},
     (x + y) % 2),
     y % 2),
@@ -677,15 +677,15 @@
   \the{answers[mask + 1] = 0}}
 
 // \qrcodeMasked{mask}: the rows of the grid under a mask, each a text of . and #.
-\def qrcodeMasked mask= {
+\newcommand{\qrcodeMasked}[mask: value]{
   \set tiles {\transform\y{\range{0}{11}}{\transform\x{\range{0}{5}}{qrcodeTile(mask, x, y)}}}
   \set columns {\range{1}{qrcodeSide}}
   \transform\y{\columns}{qrcodeMaskedRow(qrcodeGrid[y], tiles[(y - 1) % 12 + 1])}}
 
 // What each number of the grid is drawn as where the mask turns the data over, and where it does not.
-\def qrcodeTile mask= x= y= {\if {qrcodeMaskAt(mask, x, y)}#..#\else .#.#\fi}
+\newcommand{\qrcodeTile}[mask: value, x: value, y: value]{\if {qrcodeMaskAt(mask, x, y)}#..#\else .#.#\fi}
 
-\def qrcodeMaskedRow row= tile= {\join{\transform\x{\columns}{tile[(x - 1) % 6 + 1][row[x]]}}{}}
+\newcommand{\qrcodeMaskedRow}[row: value, tile: value]{\join{\transform\x{\columns}{tile[(x - 1) % 6 + 1][row[x]]}}{}}
 
 // ---- The penalty ------------------------------------------------------------------
 // Four rules: five or more alike in a line, squares of four alike, what looks like a finder with its margin, and a share of
@@ -693,7 +693,7 @@
 
 // What looks like a finder has the runs 1 1 3 1 1 in any size, with four light on one side and one on the other. The
 // margin around the code is light.
-\def qrcodeLookalikes {
+\newcommand{\qrcodeLookalikes}{
   \set all {\seq{}}
   \for\n{\range{1}{floor(qrcodeSide / 7)}}{
     \set dark {\repeat{#}{\n}}
@@ -703,7 +703,7 @@
     \set all = {append(all, cat(cat(light, eye), repeat(light, 4)))}}
   \the{all}}
 
-\def qrcodeTimes text part {
+\newcommand{\qrcodeTimes}[text, part]{
   \set times = {0}
   \set rest {\text}
   \set at {\indexof{\rest}{\part}}
@@ -713,7 +713,7 @@
     \set at {\indexof{\rest}{\part}}}
   \the{times}}
 
-\def qrcodeLinePenalty line lookalikes= margin {
+\newcommand{\qrcodeLinePenalty}[line, lookalikes: value, margin]{
   \set penalty = {0}
   \for\run{\words{\replace{\line}{.}{ }}}{\if {size(run) > 4}\set penalty = {penalty + size(run) - 2}\fi}
   \for\run{\words{\replace{\line}{#}{ }}}{\if {size(run) > 4}\set penalty = {penalty + size(run) - 2}\fi}
@@ -721,7 +721,7 @@
   \for\part{\lookalikes}{\if {part in padded}\set penalty = {penalty + 40 * qrcodeTimes(padded, part)}\fi}
   \the{penalty}}
 
-\def qrcodePenalty rows= lookalikes= margin {
+\newcommand{\qrcodePenalty}[rows: value, lookalikes: value, margin]{
   \set penalty = {0}
   \set columns {\range{1}{qrcodeSide}}
   \for\row{\rows}{\set penalty = {penalty + qrcodeLinePenalty(row, lookalikes, margin)}}
@@ -741,7 +741,7 @@
 // ---- The whole --------------------------------------------------------------------
 // \qrcodeEncode{level}{data}: leaves the rows of the code in barcodeRows. Where a stronger level fits in the same version it
 // is taken, as it costs no room.
-\def qrcodeEncode level= data {
+\newcommand{\qrcodeEncode}[level: value, data]{
   \set mode {\qrcodeModeOf{\data}}
   \set bytes {\seq{}}
   \set count {\size{\characters{\data}}}
@@ -773,12 +773,12 @@
       \keep\set barcodeRows = {rows}
     \fi}}
 
-\def qrcodeTooLong mode= bits= level= count= {
+\newcommand{\qrcodeTooLong}[mode: value, bits: value, level: value, count: value]{
   \set weaker {}
   \for\i{\range{1}{level - 1}}{\if {qrcodeVersion(mode, bits, i) > 0}\set weaker = {qrcodeLevels[i]}\fi}
   \barcodeSayTooLong{mode}{level}{count}}
 
-\def qrcode [correction:\qrcodecorrection] [cell=qrcodecell] [width="auto"] [quiet=qrcodequiet] [color ink:\qrcodecolor] [fill ground:\qrcodefill] <data=> {{
+\newcommand{\qrcode}[level correction=\qrcodecorrection, cell: value = qrcodecell, width: value = "auto", quiet: value = qrcodequiet, color ink=\qrcodecolor, fill ground=\qrcodefill, data: address]{{
   \set barcodeCommand {qrcode}
   \if {correction not in qrcodeLevels}\barcodeSayNoLevel{\correction}\fi
   \barcodeCheckData{\data}
@@ -802,10 +802,10 @@
 // \datamatrixBytes{text}: a reader takes the bytes for Latin-1, so a text of its characters is written in it. Any other is in
 // UTF-8, and \datamatrixNamed says so before it, by two codewords: 241 and one more than 26, the number that UTF-8 has among the
 // Extended Channel Interpretations.
-\def datamatrixNamed text {
+\newcommand{\datamatrixNamed}[text]{
   \set others {\filter\c{\characters{\text}}{ord(c) > 255}}
   \if {size(others) > 0}\seq{241 27}\else\seq{}\fi}
-\def datamatrixBytes text {
+\newcommand{\datamatrixBytes}[text]{
   \set named {\datamatrixNamed{\text}}
   \if {size(named) > 0}
     \barcodeBytes{\text}
@@ -814,7 +814,7 @@
   \fi}
 
 // Two digits side by side are one codeword, any other byte below 128 is one, and a higher one is two.
-\def datamatrixWords bytes= {
+\newcommand{\datamatrixWords}[bytes: value]{
   \set words {\seq{}}
   \set i = {1}
   \while {i <= size(bytes)}{
@@ -836,7 +836,7 @@
 
 // What is left of the code is filled with a codeword that ends the data, and others that depend on their place, so that
 // they make no pattern.
-\def datamatrixFilled data= capacity= {
+\newcommand{\datamatrixFilled}[data: value, capacity: value]{
   \set words = {data}
   \if {size(words) < capacity}\set words = {append(words, 129)}\fi
   \while {size(words) < capacity}{
@@ -859,16 +859,16 @@
   {\seq{-1 0  -1 -1  0 -3  0 -2  0 -1  1 -3  1 -2  1 -1}}}}
 
 // \datamatrixSet{row}{column}{bit}: puts that bit of the codeword whose turn it is at a place of the grid, all from 0.
-\def datamatrixSet row= column= bit= {
+\newcommand{\datamatrixSet}[row: value, column: value, bit: value]{
   \set mark {.}
   \if {bitand(shr(datamatrixCode, 7 - bit), 1) = 1}\set mark {#}\fi
   \keep\set datamatrixGrid = {put(datamatrixGrid, row + 1, put(datamatrixGrid[row + 1], column + 1, mark))}}
 
-\def datamatrixNext {
+\newcommand{\datamatrixNext}{
   \keep\set datamatrixTurn = {datamatrixTurn + 1}
   \keep\set datamatrixCode = {datamatrixAll[datamatrixTurn]}}
 
-\def datamatrixCorner which= {
+\newcommand{\datamatrixCorner}[which: value]{
   \datamatrixNext
   \set figure = {datamatrixCorners[which]}
   \for\bit{\range{0}{7}}{
@@ -879,7 +879,7 @@
     \datamatrixSet{row}{column}{bit}}}
 
 // A module that is over an edge goes on at the opposite one, moved as the size asks for.
-\def datamatrixPutFigure atRow= atColumn= {
+\newcommand{\datamatrixPutFigure}[atRow: value, atColumn: value]{
   \datamatrixNext
   \set shift = {4 - (datamatrixSpan + 4) % 8}
   \for\bit{\range{0}{7}}{
@@ -895,12 +895,12 @@
     \fi
     \datamatrixSet{row}{column}{bit}}}
 
-\def datamatrixTry row= column= {
+\newcommand{\datamatrixTry}[row: value, column: value]{
   \if {0 <= row < datamatrixSpan and 0 <= column < datamatrixSpan}
     \if {datamatrixGrid[row + 1][column + 1] = "?"}\datamatrixPutFigure{row}{column}\fi
   \fi}
 
-\def datamatrixPlace {
+\newcommand{\datamatrixPlace}{
   \set span = {datamatrixSpan}
   \set row = {4}
   \set column = {0}
@@ -935,21 +935,21 @@
 // ---- The whole --------------------------------------------------------------------
 // Each region has a dark side at the left and the foot, by which a scanner finds the code, and one that is dark and light by
 // turns at the head and the right, by which it counts the modules.
-\def datamatrixBordered side= region= {
+\newcommand{\datamatrixBordered}[side: value, region: value]{
   \set places {\range{0}{side - 1}}
   \set period = {region + 2}
   \transform\y{\places}{datamatrixRow(y)}}
-\def datamatrixRow y= {\join{\transform\x{\places}{datamatrixModule(floor(x / period), x % period, floor(y / period), y % period)}}{}}
+\newcommand{\datamatrixRow}[y: value]{\join{\transform\x{\places}{datamatrixModule(floor(x / period), x % period, floor(y / period), y % period)}}{}}
 
 // \datamatrixModule{across}{x}{down}{y}: the module at a place of one of the regions, its borders counted too.
-\def datamatrixModule across= x= down= y= {
+\newcommand{\datamatrixModule}[across: value, x: value, down: value, y: value]{
   \if {x = 0 or y = region + 1}#\else
     \if {y = 0}\the{"#."[x % 2 + 1]}\else
       \if {x = region + 1}\the{".#"[y % 2 + 1]}\else
         \if {datamatrixGrid[down * region + y][across * region + x] = "#"}#\else .\fi\fi\fi\fi}
 
 // \datamatrixEncode{data}: leaves the rows of the code in barcodeRows.
-\def datamatrixEncode data {
+\newcommand{\datamatrixEncode}[data]{
   \set named {\datamatrixNamed{\data}}
   \set bytes {\datamatrixBytes{\data}}
   \set words = {concat(named, datamatrixWords(bytes))}
@@ -968,7 +968,7 @@
   \datamatrixPlace
   \keep\set barcodeRows = {datamatrixBordered(datamatrixSides[choice], region)}}
 
-\def datamatrix [cell=datamatrixcell] [width="auto"] [quiet=datamatrixquiet] [color ink:\datamatrixcolor] [fill ground:\datamatrixfill] <data=> {{
+\newcommand{\datamatrix}[cell: value = datamatrixcell, width: value = "auto", quiet: value = datamatrixquiet, color ink=\datamatrixcolor, fill ground=\datamatrixfill, data: address]{{
   \set barcodeCommand {datamatrix}
   \barcodeCheckData{\data}
   \datamatrixEncode{\data}

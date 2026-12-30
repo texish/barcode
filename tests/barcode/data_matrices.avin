@@ -137,9 +137,9 @@ tooLongForMatrix()
 @test("a matrix is as many cells square as its modules and the quiet zone on each side")
 matrixSize()
   for (source, size) in [
-    (raw"\datamatrix cell:3pt quiet:1 {123456}", 12.0 * 3.0),
-    (raw"\datamatrix cell:4pt {123456}", 12.0 * 4.0),
-    (raw"\datamatrix cell:0.1in quiet:0 {123456}", 10.0 * 7.2),
+    (raw"\datamatrix[cell=3pt, quiet=1]{123456}", 12.0 * 3.0),
+    (raw"\datamatrix[cell=4pt]{123456}", 12.0 * 4.0),
+    (raw"\datamatrix[cell=0.1in, quiet=0]{123456}", 10.0 * 7.2),
   ] do
     val box = pictured(source)
     assertNear(box.width, size)
@@ -148,19 +148,19 @@ matrixSize()
 @test("the modules of a matrix are one path, on a background unless fill is none")
 matrixModules()
   assertEq(opsOf(pictured(raw"\datamatrix{123456}")).count(_ is PictureOp.PaintPath), 2)
-  assertEq(opsOf(pictured(raw"\datamatrix fill:none {123456}")).count(_ is PictureOp.PaintPath), 1)
+  assertEq(opsOf(pictured(raw"\datamatrix[fill=none]{123456}")).count(_ is PictureOp.PaintPath), 1)
 
 // The symbol is read back from its rectangles.
 @test("the modules of a matrix are drawn where the symbol has them, its first row at the top")
 matrixPlaces()
-  val drawn = patches(raw"\datamatrix cell:3pt quiet:1 fill:none {123456}")
+  val drawn = patches(raw"\datamatrix[cell=3pt, quiet=1, fill=none]{123456}")
   assertEq(modulesOf(drawn, 10, 3.0, 1), symbolOf("123456"))
 
 @test("a matrix with a margin of 1 is good, and one without is a warning")
 matrixMargin()
-  assertEq(encoded(raw"\datamatrix quiet:1 {A}").warnings, [])
+  assertEq(encoded(raw"\datamatrix[quiet=1]{A}").warnings, [])
   assertEq(
-    encoded(raw"\datamatrix quiet:0 {A}").warnings,
+    encoded(raw"\datamatrix[quiet=0]{A}").warnings,
     [
       raw"\datamatrix: a margin of 0 is less than the 1 that a scanner needs; quiet: counts squares at line 1",
     ],
@@ -172,7 +172,7 @@ matrixSettings()
   val drawn = patches(set + raw"\datamatrix{123456}")
   assertEq(drawn.map(_.fill).distinct, [Some(tone("navy"))])
   assertEq(modulesOf(drawn, 10, 5.0, 2), symbolOf("123456"))
-  assertNear(pictured(set + raw"\datamatrix width:1in {123456}").width, 72.0)
+  assertNear(pictured(set + raw"\datamatrix[width=1in]{123456}").width, 72.0)
 
 // The two kinds use different fields, whose constants the package they share keeps in variables.
 @test("QR codes and matrices in one document are each encoded in their own field")

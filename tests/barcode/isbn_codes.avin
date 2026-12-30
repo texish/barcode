@@ -115,7 +115,7 @@ publishedSymbol()
 @test("the worked example of an add-on, 54495, is right module by module")
 publishedAddOn()
   assertEq(
-    modules(symbol(raw"\ean addon:54495 {4003994155486}").addOn(moduleWidth)),
+    modules(symbol(raw"\ean[addon=54495]{4003994155486}").addOn(moduleWidth)),
     "1011" + "0110001" + "01" + "0100011" + "01" + "0011101" + "01" + "0001011" + "01" + "0111001",
   )
 
@@ -135,7 +135,7 @@ everyFirstDigit()
 @test("a symbol at 80 per cent has modules that much smaller")
 scaledSymbol()
   assertEq(
-    read(symbol(raw"\isbn scale:0.8 {978-1-4028-9462-6}"), 0.8 * moduleWidth),
+    read(symbol(raw"\isbn[scale=0.8]{978-1-4028-9462-6}"), 0.8 * moduleWidth),
     "9781402894626",
   )
 
@@ -143,7 +143,7 @@ scaledSymbol()
 everyAddOnSum()
   val sums = (0..9).toVector.map(last ->
     val five = s"9000$last"
-    assertEq(readAddOn(symbol(s"\\isbn addon:$five {978-1-4028-9462-6}")), five)
+    assertEq(readAddOn(symbol(s"\\isbn[addon=$five]{978-1-4028-9462-6}")), five)
     (3 * (9 + last)) mod 10
   )
   assertEq(sums.toSet.size, 10)
@@ -151,14 +151,14 @@ everyAddOnSum()
 @test("an add-on that begins with 0, as a price in pounds does, keeps it")
 poundAddOn()
   assertEq(
-    readAddOn(symbol(raw"\isbn addon:00999 {978-1-4028-9462-6}")),
+    readAddOn(symbol(raw"\isbn[addon=00999]{978-1-4028-9462-6}")),
     "00999",
   )
 
 @test("the symbol is the same beside an add-on")
 symbolBesideAddOn()
   assertEq(
-    read(symbol(raw"\isbn addon:90000 {978-1-4028-9462-6}")),
+    read(symbol(raw"\isbn[addon=90000]{978-1-4028-9462-6}")),
     "9781402894626",
   )
 
@@ -174,7 +174,7 @@ joinedCheckDigit()
     (raw"\isbn{978-0-306-40615-}", "ISBN 978-0-306-40615-7"),
     (raw"\isbn{978 0 306 40615}", "ISBN 978 0 306 40615 7"),
     (raw"\isbn{978030640615}", "ISBN 9780306406157"),
-    (raw"\isbn addon:90000 {978-0-306-40615}", "ISBN 978-0-306-40615-7"),
+    (raw"\isbn[addon=90000]{978-0-306-40615}", "ISBN 978-0-306-40615-7"),
   ] do
     assertEq(symbol(source).texts.filter(_ startsWith "ISBN"), [printed])
 
@@ -195,8 +195,8 @@ wrongCheckDigit()
       raw"\isbn: the check digit of 978-1-4028-9462-7 is 7, and the other twelve digits make it 6",
     ),
     (
-      raw"\isbn addon:90000 fill:none {978-1-4028-9462-7}",
-      raw"\isbn addon:90000 fill:none {978-1-4028-9462-6}",
+      raw"\isbn[addon=90000, fill=none]{978-1-4028-9462-7}",
+      raw"\isbn[addon=90000, fill=none]{978-1-4028-9462-6}",
       "make it 6",
     ),
     (
@@ -227,7 +227,7 @@ refusedNumbers()
     (raw"\isbn{}", "has 0 digits"),
     (raw"\isbn{978-1-4O28-9462-6}", "'O' in 978-1-4O28-9462-6 is not a digit"),
     (raw"\isbn{5901234123457}", "978 or 979"),
-    (raw"\isbn addon:9000 {978-1-4028-9462-6}", "five digits"),
+    (raw"\isbn[addon=9000]{978-1-4028-9462-6}", "five digits"),
   ] do
     val message = mistake(source)
     if not (message contains reason) then fail(s"$source: $message")
@@ -243,7 +243,7 @@ refusedOptions()
     mistake(raw"\isbn size:2 {978-1-4028-9462-6}"),
     raw"\isbn: unknown option 'size:' (it takes scale:, height:, addon:, color:, fill:)",
   )
-  assert(mistake(raw"\isbn scale:big {978-1-4028-9462-6}") contains "'big' is not set")
+  assert(mistake(raw"\isbn[scale=big]{978-1-4028-9462-6}") contains "'big' is not set")
 
 @test("a symbol is its bars and their quiet zones across: 11 modules, 95 and 7")
 symbolWidth()
@@ -253,7 +253,7 @@ symbolWidth()
 
 @test("an add-on is after a gap of 9 modules, with 47 of bars and 5 more")
 addOnWidth()
-  val drawn = symbol(raw"\isbn addon:90000 {978-1-4028-9462-6}")
+  val drawn = symbol(raw"\isbn[addon=90000]{978-1-4028-9462-6}")
   assertNear(drawn.box.width, 167.0 * moduleWidth, 0.000001)
   assertNear(drawn.addOn(moduleWidth)(0).x, 115.0 * moduleWidth, 0.000001)
 
@@ -270,9 +270,9 @@ barHeights()
 
 @test("the height of the bars may be given")
 givenHeight()
-  val drawn = symbol(raw"\isbn height:0.5in {978-1-4028-9462-6}")
+  val drawn = symbol(raw"\isbn[height=0.5in]{978-1-4028-9462-6}")
   assertNear(drawn.main(moduleWidth)(5).height, 36.0, 0.000001)
-  val taller = symbol(raw"\isbn height:1in {978-1-4028-9462-6}")
+  val taller = symbol(raw"\isbn[height=1in]{978-1-4028-9462-6}")
   assertNear(taller.main(moduleWidth)(5).height, 72.0, 0.000001)
 
 @test("each digit is under its own bars, and the first out at the left")
@@ -303,7 +303,7 @@ blackOnWhite()
 
 @test("a symbol takes other colours, and has no background where light is none")
 otherColors()
-  val drawn = symbol(raw"\isbn color:navy fill:none {978-1-4028-9462-6}")
+  val drawn = symbol(raw"\isbn[color=navy, fill=none]{978-1-4028-9462-6}")
   assertEq(drawn.bars.length, 30)
   assertEq(drawn.bars.map(_.fill).toSet, Set(Some(tone("navy"))))
 
@@ -312,14 +312,14 @@ defaults()
   val set = raw"\set isbnscale {0.8}\set isbnaddon {90000}"
   assertNear(symbol(set + someIsbn).box.width, 167.0 * 0.8 * moduleWidth, 0.000001)
   assertNear(
-    symbol(set + raw"\isbn scale:1 {978-1-4028-9462-6}").box.width,
+    symbol(set + raw"\isbn[scale=1]{978-1-4028-9462-6}").box.width,
     167.0 * moduleWidth,
     0.000001,
   )
 
 @test("the options of one symbol are not those of the next")
 nextSymbol()
-  val drawn = symbols(raw"\isbn scale:0.8 addon:90000 {978-0-306-40615}" + s"\n\n$someIsbn")
+  val drawn = symbols(raw"\isbn[scale=0.8, addon=90000]{978-0-306-40615}" + s"\n\n$someIsbn")
   assertEq(drawn.length, 2)
   assertNear(drawn(1).box.width, 113.0 * moduleWidth, 0.000001)
   assertEq(read(drawn(1)), "9781402894626")
@@ -327,7 +327,7 @@ nextSymbol()
 @test("the number may come from a macro or a variable")
 numberByName()
   for source in [
-    raw"\def bookisbn {978-1-4028-9462-6}\isbn{\bookisbn}",
+    raw"\newcommand{\bookisbn}{978-1-4028-9462-6}\isbn{\bookisbn}",
     raw"\set bookisbn {978-1-4028-9462-6}\isbn{\bookisbn}",
   ] do
     assertEq(read(symbol(source)), "9781402894626")
@@ -339,7 +339,7 @@ numberByName()
 leadingZero()
   assertEq(read(symbol(raw"\ean{0012345678905}")), "0012345678905")
   assertEq(
-    read(symbol(raw"\def code {0012345678905}\ean{\code}")),
+    read(symbol(raw"\renewcommand{\code}{0012345678905}\ean{\code}")),
     "0012345678905",
   )
 
@@ -354,9 +354,9 @@ symbolInLine()
 backCover()
   using(
     "barcode",
-    raw"\use{book}\mainmatter body"
+    raw"\usepackage{book}\mainmatter body"
       + "\n\n"
-      + raw"\backcover[navy]{\at anchor:below-right {200 36}{\isbn{978-1-4028-9462-6}}}",
+      + raw"\backcover[navy]{\at[anchor=below-right]{200 36}{\isbn{978-1-4028-9462-6}}}",
   )
 
 // What the package warns of. The digits of the fonts these tests are set in are larger than those of any real one, and
@@ -368,27 +368,27 @@ private val number = "{978-1-4028-9462-6}"
 
 @test("a size outside that of the standard is a warning, and one at its limits none")
 sizeWarnings()
-  for scale in ["0.8", "1", "2"] do assertEq(warned(s"\\isbn scale:$scale $number"), [], scale)
+  for scale in ["0.8", "1", "2"] do assertEq(warned(s"\\isbn[scale=$scale] $number"), [], scale)
   for scale in ["0.79", "2.1"]
     assertEq(
-      warned(s"\\ean scale:$scale $number"),
+      warned(s"\\ean[scale=$scale] $number"),
       [s"\\ean: scale: is from 0.8 to 2 in the standard, and $scale may not be read at line 1"],
     )
   for scale in ["0", "-1"]
-    assertEq(mistake(s"\\isbn scale:$scale $number"), s"\\isbn: scale: is more than 0, not $scale")
+    assertEq(mistake(s"\\isbn[scale=$scale] $number"), s"\\isbn: scale: is more than 0, not $scale")
 
 @test("bars shorter than those of the scale are a warning, and longer ones none")
 heightWarnings()
-  assertEq(warned(s"\\isbn height:22.85mm $number"), [])
-  assertEq(warned(s"\\isbn scale:0.8 height:18.28mm $number"), [])
-  assertEq(warned(s"\\isbn height:30mm $number"), [])
-  val said = warned(s"\\isbn height:15mm $number")
+  assertEq(warned(s"\\isbn[height=22.85mm] $number"), [])
+  assertEq(warned(s"\\isbn[scale=0.8, height=18.28mm] $number"), [])
+  assertEq(warned(s"\\isbn[height=30mm] $number"), [])
+  val said = warned(s"\\isbn[height=15mm] $number")
   assertEq(said.length, 1)
   assert(
     said.head contains raw"\isbn: bars of 15mm are shorter than the 22.9mm of the standard",
     said.head,
   )
-  assert(mistake(s"\\isbn height:0pt $number") contains "height: is more than 0")
+  assert(mistake(s"\\isbn[height=0pt] $number") contains "height: is more than 0")
 
 // What a scanner tells apart is what the two give back of its red light, and a telephone what they do of all light.
 @test("colors that a scanner or a camera cannot tell apart are a warning")
@@ -420,7 +420,7 @@ colorWarnings()
 
 @test("without a ground the color of the page is what the bars are seen on")
 pageBehind()
-  val said = warned(s"\\pagecolor{black}\\isbn fill:none $number")
+  val said = warned(s"\\pagecolor{black}\\isbn[fill=none] $number")
   assertEq(said.length, 1)
   assert(said.head contains "black on the page", said.head)
   assertEq(warned(s"\\pagecolor{black}\\isbn $number"), [])
@@ -431,5 +431,5 @@ tenDigits()
 
 @test("auto is the color of the text")
 textColor()
-  val drawn = symbol(raw"\color{navy}\isbn color:auto " + number)
+  val drawn = symbol(raw"\color{navy}\isbn[color=auto] " + number)
   assertEq(drawn.bars(1).fill, Some(tone("navy")))
