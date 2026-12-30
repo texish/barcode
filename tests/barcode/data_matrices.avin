@@ -162,7 +162,7 @@ matrixMargin()
   assertEq(
     encoded(raw"\datamatrix[quiet=0]{A}").warnings,
     [
-      raw"\datamatrix: a margin of 0 is less than the 1 that a scanner needs; quiet: counts squares at line 1",
+      raw"\datamatrix: a margin of 0 is less than the 1 that a scanner needs; quiet counts squares at line 1",
     ],
   )
 

@@ -3,7 +3,7 @@
 The package `barcode` makes codes for scanners and cameras: the bar code of a book, QR codes and Data Matrix codes.
 
 ```text
-\use{barcode}
+\usepackage{barcode}
 ```
 
 It comes with texish. A project with a manifest names it, with the version that it is set with:
@@ -21,7 +21,7 @@ texish add barcode
 \qquad
 \qrcode[width=1in, level=high]{https://example.com}
 \qquad
-\datamatrix {PARCEL-4471}
+\datamatrix{PARCEL-4471}
 ```
 
 The first is the bar code for the back of a book, with its number over the bars, thirteen digits under them, and a small
@@ -31,8 +31,8 @@ code with the text PARCEL-4471. All are black on white and stand in the line as 
 ## \isbn, \ean
 
 ```text
-\isbn options {978-1-4028-9462-6}
-\ean  options {4006381333931}
+\isbn[options]{978-1-4028-9462-6}
+\ean[options]{4006381333931}
 ```
 
 `\isbn` takes the number of a book as it is to be printed, with its hyphens, and sets it over the bars. The number begins
@@ -43,23 +43,23 @@ a warning, and the space stays empty, since a wrong code looks as good as a righ
 
 | Option | What it is | Default |
 |---|---|---|
-| `scale:` | the size; the standard has 0.8 to 2, and at 1 the bars are 31.4 mm wide | `isbnscale` |
-| `height:` | the length of the bars alone, as `height=20mm` | that of the scale, 22.85 mm at 1 |
-| `addon:` | five digits for the small code at the right, the price in the book trade: `90000` for none, `51995` for $19.95 | `isbnaddon` |
-| `color:` | the bars and the digits | `isbncolor` |
-| `fill:` | the ground; `none` for that of the page | `isbnfill` |
+| `scale` | the size; the standard has 0.8 to 2, and at 1 the bars are 31.4 mm wide | `isbnscale` |
+| `height` | the length of the bars alone, as `height=20mm` | that of the scale, 22.85 mm at 1 |
+| `addon` | five digits for the small code at the right, the price in the book trade: `90000` for none, `51995` for $19.95 | `isbnaddon` |
+| `color` | the bars and the digits | `isbncolor` |
+| `fill` | the ground; `none` for that of the page | `isbnfill` |
 
 On a back cover the code is placed as any other box:
 
 ```text
-\at anchor:below-right {(coverwidth - 36, 36)}{\isbn{978-1-4028-9462-6}}
+\at[anchor=below-right]{(coverwidth - 36, 36)}{\isbn{978-1-4028-9462-6}}
 ```
 
 ## \qrcode, \datamatrix
 
 ```text
-\qrcode     options {data}
-\datamatrix options {data}
+\qrcode[options]{data}
+\datamatrix[options]{data}
 ```
 
 The data is read as it is written: an address may have `//` in it, and `%`, `~` and `#` stand for themselves. Only a command in it
@@ -69,12 +69,12 @@ with.
 
 | Option | What it is | Default |
 |---|---|---|
-| `correction:` | of `\qrcode` only: `low`, `medium`, `quartile` or `high`, for about 7, 15, 25 or 30 parts in 100 that may be dirty or torn | `qrcodecorrection` |
-| `cell:` | the side of one of the little squares | `3pt` |
-| `width:` | the width of the whole, with its margin, in place of `cell:` | |
-| `quiet:` | the margin, in squares; a scanner needs 4 around a QR code and 1 around a Data Matrix | `4`, `1` |
-| `color:` | the dark squares | `black` |
-| `fill:` | the ground; `none` for that of the page | `white` |
+| `level` | of `\qrcode` only: `low`, `medium`, `quartile` or `high`, for about 7, 15, 25 or 30 parts in 100 that may be dirty or torn | `qrcodelevel` |
+| `cell` | the side of one of the little squares | `3pt` |
+| `width` | the width of the whole, with its margin, in place of `cell` | |
+| `quiet` | the margin, in squares; a scanner needs 4 around a QR code and 1 around a Data Matrix | `4`, `1` |
+| `color` | the dark squares | `black` |
+| `fill` | the ground; `none` for that of the page | `white` |
 
 ```texish
 \qrcode[cell=2pt, level=low]{WIFI:S=Station;T=WPA;P=signal-box;;}
@@ -93,13 +93,13 @@ Set them with `\set` after `\usepackage{barcode}`, and the styles with `\newcomm
 
 | Name | What it is | Default |
 |---|---|---|
-| `isbnscale` | the `scale:` of `\isbn` and `\ean` | `1` |
+| `isbnscale` | the `scale` of `\isbn` and `\ean` | `1` |
 | `isbnheight` | the length of the bars; `auto` is that of the scale | `auto` |
-| `isbnaddon` | the `addon:` | empty |
+| `isbnaddon` | the `addon` | empty |
 | `isbncolor`, `isbnfill` | the bars, and the ground | `black`, `white` |
 | `isbndigitstyle` | style of the digits | Noto Sans |
 | `isbnlinestyle` | style of the line over the bars | `isbndigitstyle` |
-| `qrcodecorrection` | the `correction:` of `\qrcode` | `quartile` |
+| `qrcodelevel` | the `level` of `\qrcode` | `quartile` |
 | `qrcodecell`, `datamatrixcell` | the side of a square | `3pt` |
 | `qrcodequiet` | the margin of a QR code, in squares | `4` |
 | `datamatrixquiet` | the margin of a Data Matrix | `1` |
@@ -145,7 +145,7 @@ A margin too narrow for a scanner:
 ```
 
 ```text
-\qrcode: a margin of 1 is less than the 4 that a scanner needs; quiet: counts squares (line 1, column 1):
+\qrcode: a margin of 1 is less than the 4 that a scanner needs; quiet counts squares (line 1, column 1):
 ```
 
 A command in the data that gives no text, as where a backslash was meant:

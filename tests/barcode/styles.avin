@@ -19,20 +19,19 @@ private barcode(styling: string) -> (Vector[real], Diagram)
 )
 barcodeRoom()
   val step = 0.33 * 72.0 / 25.4
-  tall(size: real) -> real = Fixture().font("noto", {"sans"}, size).glyphExtents(int('0')).ascent
+  tall(size: real) -> real = Fixture().font("Noto Sans", size = size).glyphExtents(int('0')).ascent
   val (feet, plain) = barcode("")
   assertNear(feet.last, 2.0 * step + tall(11.0 * step), 0.000001)
   val (
     raised,
     larger,
-  ) = barcode(
-    raw"\renewcommand{\isbndigitstyle}{\normalfont\fontspec{Noto Serif}\fontsize{20}\sffamily}\renewcommand{\isbnlinestyle}{\fontspec{Noto Serif}\sffamily}"
-  )
+  ) = barcode(raw"\renewcommand{\isbndigitstyle}{\normalfont\fontspec{Noto Sans}\fontsize{20}}\renewcommand{\isbnlinestyle}{\fontspec{Noto Sans}}")
   assertNear(raised.last, 2.0 * step + tall(20.0), 0.000001)
   assertNear(larger.box.height - plain.box.height, raised.last - feet.last, 0.000001)
   // the 22 characters of the line are as wide as the 95 modules of the bars
   val size = 95.0 * step / 22.0 / 0.6
-  val (kept, headed) = barcode(raw"\renewcommand{\isbnlinestyle}{\normalfont\fontspec{Noto Serif}\fontsize{20}\sffamily}")
+  val (kept, headed) =
+    barcode(raw"\renewcommand{\isbnlinestyle}{\normalfont\fontspec{Noto Sans}\fontsize{20}}")
   assertEq(kept, feet)
   assertNear(headed.box.height - plain.box.height, tall(20.0) - tall(size), 0.000001)
   // the guard bars run five modules lower than the rest, and stay in the picture
