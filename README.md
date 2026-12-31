@@ -18,9 +18,9 @@ texish add barcode
 \usepackage{barcode}
 
 \isbn[addon=90000]{978-1-4028-9462-6}
-\qquad
+\quad
 \qrcode[width=1in, level=high]{https://example.com}
-\qquad
+\quad
 \datamatrix{PARCEL-4471}
 ```
 
