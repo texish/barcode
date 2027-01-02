@@ -347,7 +347,7 @@ leadingZero()
 symbolInLine()
   val done = using("barcode", s"\\setbox probe \\hbox{$someIsbn}" + raw"\global\set w {\wd probe}")
   done.value("w") match
-    Value.Dimen(width) -> assertNear(width, 113.0 * moduleWidth, 0.000001)
+    Value.Dimen(width, _) -> assertNear(width, 113.0 * moduleWidth, 0.000001)
     other -> fail(s"no width: $other")
 
 @test("a symbol goes on the back cover of a book")
